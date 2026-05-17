@@ -13,6 +13,12 @@ entity game_logic is
     paddle_x   : out unsigned(9 downto 0);
     ball_x     : out unsigned(9 downto 0);
     ball_y     : out unsigned(9 downto 0);
+    trail1_x   : out unsigned(9 downto 0);
+    trail1_y   : out unsigned(9 downto 0);
+    trail2_x   : out unsigned(9 downto 0);
+    trail2_y   : out unsigned(9 downto 0);
+    trail3_x   : out unsigned(9 downto 0);
+    trail3_y   : out unsigned(9 downto 0);
     bricks     : out std_logic_vector(49 downto 0);
     score_dig4 : out unsigned(3 downto 0);
     score_dig3 : out unsigned(3 downto 0);
@@ -21,7 +27,8 @@ entity game_logic is
     score_dig0 : out unsigned(3 downto 0);
     lives      : out unsigned(2 downto 0);
     show_title : out std_logic;
-    show_over  : out std_logic
+    show_over  : out std_logic;
+    show_pause : out std_logic
   );
 end entity game_logic;
 
@@ -42,7 +49,7 @@ architecture rtl of game_logic is
   constant BRICK_W   : integer := 62;
   constant BRICK_H   : integer := 14;
 
-  type game_state_t is (S_TITLE, S_SERVE, S_PLAY, S_DEAD, S_OVER);
+  type game_state_t is (S_TITLE, S_SERVE, S_PLAY, S_PAUSE, S_DEAD, S_OVER);
   signal state : game_state_t := S_TITLE;
 
   type step_t is (U_IDLE, U_MOVE, U_PADDLE, U_BRICK);
@@ -55,15 +62,22 @@ architecture rtl of game_logic is
   signal s_dig4, s_dig3, s_dig2, s_dig1, s_dig0 : unsigned(3 downto 0) := (others => '0');
   signal lives_reg : unsigned(2 downto 0) := "011";
   signal dead_cnt : unsigned(5 downto 0) := (others => '0');
+  signal launch_prev : std_logic := '0';
 
   signal nbx, nby : signed(W-1 downto 0) := (others => '0');
   signal nvx, nvy : signed(W-1 downto 0) := (others => '0');
 
+  -- Trail: 3 previous ball positions (integer pixels)
+  signal t1x, t1y, t2x, t2y, t3x, t3y : unsigned(9 downto 0) := (others => '0');
+
 begin
 
   paddle_x   <= pad_x;
-  ball_x     <= unsigned(bx(FRAC+9 downto FRAC));  -- bits 15:6 = 10-bit integer
+  ball_x     <= unsigned(bx(FRAC+9 downto FRAC));
   ball_y     <= unsigned(by(FRAC+9 downto FRAC));
+  trail1_x   <= t1x; trail1_y <= t1y;
+  trail2_x   <= t2x; trail2_y <= t2y;
+  trail3_x   <= t3x; trail3_y <= t3y;
   bricks     <= brick_reg;
   score_dig4 <= s_dig4;
   score_dig3 <= s_dig3;
@@ -73,6 +87,7 @@ begin
   lives      <= lives_reg;
   show_title <= '1' when state = S_TITLE else '0';
   show_over  <= '1' when state = S_OVER else '0';
+  show_pause <= '1' when state = S_PAUSE else '0';
 
   process(clk)
     variable tmp_bx, tmp_by : signed(W-1 downto 0);
@@ -96,6 +111,7 @@ begin
         s_dig2 <= (others => '0'); s_dig1 <= (others => '0');
         s_dig0 <= (others => '0');
         lives_reg <= "011"; dead_cnt <= (others => '0');
+        launch_prev <= '0';
       else
         case ustep is
           when U_IDLE =>
@@ -140,7 +156,16 @@ begin
                   end if;
 
                 when S_PLAY =>
-                  ustep <= U_MOVE;
+                  if btn_launch = '1' and launch_prev = '0' then
+                    state <= S_PAUSE;
+                  else
+                    ustep <= U_MOVE;
+                  end if;
+
+                when S_PAUSE =>
+                  if btn_launch = '1' and launch_prev = '0' then
+                    state <= S_PLAY;
+                  end if;
 
                 when S_DEAD =>
                   dead_cnt <= dead_cnt + 1;
@@ -153,6 +178,7 @@ begin
                     state <= S_TITLE;
                   end if;
               end case;
+              launch_prev <= btn_launch;
             end if;
 
           when U_MOVE =>
@@ -261,6 +287,12 @@ begin
               brick_reg <= (others => '1');
               state <= S_SERVE;
             end if;
+
+            -- Shift trail (old ball pos -> trail1 -> trail2 -> trail3)
+            t3x <= t2x; t3y <= t2y;
+            t2x <= t1x; t2y <= t1y;
+            t1x <= unsigned(bx(FRAC+9 downto FRAC));
+            t1y <= unsigned(by(FRAC+9 downto FRAC));
 
             bx <= nbx; by <= nby;
             vx <= nvx; vy <= tmp_vy;

@@ -15,6 +15,7 @@ entity text_renderer is
     lives     : in  unsigned(2 downto 0);
     show_title: in  std_logic;  -- "PRESS START"
     show_over : in  std_logic;  -- "GAME OVER"
+    show_pause: in  std_logic;  -- "PAUSED"
     -- Output
     text_on   : out std_logic;
     text_rgb  : out std_logic_vector(2 downto 0)
@@ -54,7 +55,7 @@ begin
 
   -- Character lookup based on position
   process(char_col, char_row, score_dig4, score_dig3, score_dig2, score_dig1, score_dig0,
-          lives, show_title, show_over)
+          lives, show_title, show_over, show_pause)
     variable col_i : integer;
     variable row_i : integer;
     variable rel_col : integer;
@@ -135,6 +136,21 @@ begin
         when 6 => char_code <= to_unsigned(86, 7);  -- V
         when 7 => char_code <= to_unsigned(69, 7);  -- E
         when 8 => char_code <= to_unsigned(82, 7);  -- R
+        when others => null;
+      end case;
+
+    -- "PAUSED" (6 chars) at row 28, col 37
+    elsif show_pause = '1' and row_i = MSG_ROW and col_i >= 37 and col_i < 37 + 6 then
+      active_text <= '1';
+      rgb_out <= "110";  -- yellow
+      rel_col := col_i - 37;
+      case rel_col is
+        when 0 => char_code <= to_unsigned(80, 7);  -- P
+        when 1 => char_code <= to_unsigned(65, 7);  -- A
+        when 2 => char_code <= to_unsigned(85, 7);  -- U
+        when 3 => char_code <= to_unsigned(83, 7);  -- S
+        when 4 => char_code <= to_unsigned(69, 7);  -- E
+        when 5 => char_code <= to_unsigned(68, 7);  -- D
         when others => null;
       end case;
     end if;

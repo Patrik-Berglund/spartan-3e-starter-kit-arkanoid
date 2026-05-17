@@ -34,11 +34,13 @@ architecture rtl of top is
   signal paddle_x   : unsigned(9 downto 0);
   signal ball_x     : unsigned(9 downto 0);
   signal ball_y     : unsigned(9 downto 0);
+  signal t1x, t1y, t2x, t2y, t3x, t3y : unsigned(9 downto 0);
   signal brick_data : std_logic_vector(49 downto 0);
   signal s_dig4, s_dig3, s_dig2, s_dig1, s_dig0 : unsigned(3 downto 0);
   signal lives      : unsigned(2 downto 0);
   signal show_title : std_logic;
   signal show_over  : std_logic;
+  signal show_pause : std_logic;
 
   -- Text overlay
   signal text_on  : std_logic;
@@ -87,6 +89,12 @@ begin
       paddle_x   => paddle_x,
       ball_x     => ball_x,
       ball_y     => ball_y,
+      trail1_x   => t1x,
+      trail1_y   => t1y,
+      trail2_x   => t2x,
+      trail2_y   => t2y,
+      trail3_x   => t3x,
+      trail3_y   => t3y,
       bricks     => brick_data,
       score_dig4 => s_dig4,
       score_dig3 => s_dig3,
@@ -95,7 +103,8 @@ begin
       score_dig0 => s_dig0,
       lives      => lives,
       show_title => show_title,
-      show_over  => show_over
+      show_over  => show_over,
+      show_pause => show_pause
     );
 
   -- Text renderer
@@ -111,6 +120,7 @@ begin
       lives      => lives,
       show_title => show_title,
       show_over  => show_over,
+      show_pause => show_pause,
       text_on    => text_on,
       text_rgb   => text_rgb
     );
@@ -124,6 +134,12 @@ begin
       paddle_x  => paddle_x,
       ball_x    => ball_x,
       ball_y    => ball_y,
+      trail1_x  => t1x,
+      trail1_y  => t1y,
+      trail2_x  => t2x,
+      trail2_y  => t2y,
+      trail3_x  => t3x,
+      trail3_y  => t3y,
       bricks    => brick_data,
       text_on   => text_on,
       text_rgb  => text_rgb,
