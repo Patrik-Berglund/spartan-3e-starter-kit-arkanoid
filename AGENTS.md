@@ -11,10 +11,8 @@ Xilinx Spartan-3E Starter Kit (XC3S500E-FG320-4).
 ## Peripherals Used
 
 - **VGA** — 640×480 @ 60 Hz, 3-bit color (8 colors), DB15
-- **Rotary encoder** — paddle control (left/right)
-- **Push buttons** — launch ball, pause, reset
-- **LEDs** — lives remaining
-- **Character LCD** — score and level display
+- **Push buttons** — BTN_WEST/BTN_EAST for paddle left/right, BTN_SOUTH launch, BTN_NORTH pause
+- **DAC** — sound effects (future)
 
 ## Toolchain
 

@@ -8,16 +8,13 @@ Pure VHDL, no CPU, no sprites — all game logic and rendering in hardware using
 
 ## Controls
 
-- **Rotary encoder** — move paddle left/right
+- **BTN_WEST / BTN_EAST** — move paddle left/right
 - **BTN_SOUTH** — launch ball / start game
 - **BTN_NORTH** — pause
-- **BTN_EAST** — reset
 
 ## Display
 
-- **VGA** — 640×480 @ 60 Hz, 3-bit color (8 colors)
-- **LCD** — score and level
-- **LEDs** — lives remaining
+- **VGA** — 640×480 @ 60 Hz, 3-bit color (8 colors), on-screen text for score/lives
 
 ## Requirements
 
